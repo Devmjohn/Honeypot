@@ -250,7 +250,7 @@ HoneyPot/
 
 <div align="center">
 
-Created by [**devmjohn**](https://github.com/devmjohn) for the completion of the **OCSA** course at **Offenso Hackers Academy**
+Created by [**Dev M John**](https://github.com/devmjohn) for the completion of the **OCSA** course at **Offenso Hackers Academy**
 
 
 </div>
