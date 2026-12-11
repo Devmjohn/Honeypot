@@ -67,36 +67,36 @@
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="pictures/landing%20page.png" alt="Simulated Banking Landing Page" width="100%" /><br />
+      <img src="Pictures/landing%20page.png" alt="Simulated Banking Landing Page" width="100%" /><br />
       <strong>Decoy Landing Page (<code>/</code>)</strong><br />
       <sub>Simulated retail banking storefront</sub>
     </td>
     <td align="center" width="50%">
-      <img src="pictures/login%20page.png" alt="Simulated User Login Page" width="100%" /><br />
+      <img src="Pictures/login%20page.png" alt="Simulated User Login Page" width="100%" /><br />
       <strong>User Login Portal (<code>/login</code>)</strong><br />
       <sub>Decoy personal banking sign-in trap</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="pictures/admin%20login%20page.png" alt="Simulated Corporate Admin Login Page" width="100%" /><br />
+      <img src="Pictures/admin%20login%20page.png" alt="Simulated Corporate Admin Login Page" width="100%" /><br />
       <strong>Corporate Admin Login (<code>/admin</code>)</strong><br />
       <sub>Decoy administrator authentication portal</sub>
     </td>
     <td align="center" width="50%">
-      <img src="pictures/fake%20dashboard.png" alt="Simulated User Account Dashboard" width="100%" /><br />
+      <img src="Pictures/fake%20dashboard.png" alt="Simulated User Account Dashboard" width="100%" /><br />
       <strong>Simulated User Dashboard (<code>/login</code>)</strong><br />
       <sub>Decoy account overview, card details &amp; deposits</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="pictures/fake%20admin.png" alt="Deceptive Internal Admin Sandbox" width="100%" /><br />
+      <img src="Pictures/fake%20admin.png" alt="Deceptive Internal Admin Sandbox" width="100%" /><br />
       <strong>Internal Deception Sandbox (<code>/internal/dashboard</code>)</strong><br />
       <sub>Fake admin portal with alerts &amp; interactive shell</sub>
     </td>
     <td align="center" width="50%">
-      <img src="pictures/defenders%20dashboard.png" alt="Defender Threat Intelligence Dashboard" width="100%" /><br />
+      <img src="Pictures/defenders%20dashboard.png" alt="Defender Threat Intelligence Dashboard" width="100%" /><br />
       <strong>Defender Intelligence Dashboard (<code>/babukuttan</code>)</strong><br />
       <sub>Real-time risk scores, top attackers &amp; event logs</sub>
     </td>
@@ -250,6 +250,7 @@ HoneyPot/
 
 <div align="center">
 
-Created by **devmjohn** for the **OCSA** course at **Offenso Hackers Academy**
+Created by [**devmjohn**](https://github.com/devmjohn) for the completion of the **OCSA** course at **Offenso Hackers Academy**
+
 
 </div>
