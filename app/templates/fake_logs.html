@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Internal System Logs</title>
+    <style>
+        body { font-family: monospace; background-color: #000; color: #bbb; padding: 20px; font-size: 14px;}
+        h1 { color: #fff; }
+        .log-line { margin-bottom: 4px; }
+        .error { color: #ff5555; }
+        .warn { color: #f1fa8c; }
+    </style>
+</head>
+<body>
+    <h1>System Logs (/var/log/syslog)</h1>
+    <div id="logs-container">
+        <div class="log-line">Oct 26 12:00:01 srv1 systemd[1]: Starting Cleanup of Temporary Directories...</div>
+        <div class="log-line">Oct 26 12:00:01 srv1 systemd[1]: Finished Cleanup of Temporary Directories.</div>
+        <div class="log-line warn">Oct 26 12:45:12 srv1 kernel: [   34.123456] Warning: TCP window size is tiny</div>
+        <div class="log-line">Oct 26 13:12:05 srv1 sshd[12345]: Accepted publickey for root from 10.0.0.5 port 54321 ssh2: RSA SHA256:fakehashxyz</div>
+        <div class="log-line error">Oct 26 14:22:11 srv1 db_service: Connection refused: database instance unreachable.</div>
+        <div class="log-line">Oct 26 14:23:00 srv1 db_service: Reconnected successfully.</div>
+    </div>
+    
+    <script>
+        const logMessages = [
+            'cron[102]: (root) CMD ( /usr/local/bin/metrics.sh )',
+            'sshd[4102]: Failed password for root from 192.168.1.99 port 51000',
+            'kernel: [ 1002.333111] DROP IN=eth0 OUT= MAC=... SRC=10.0.0.5 DST=10.0.0.2',
+            'systemd[1]: Configuration reloaded.',
+            'db_service: Memory pressure high, allocating swap.',
+            'sshd[4104]: Connection closed by authenticating user root 192.168.1.99',
+            'nginx[843]: Invalid HTTP request from 10.0.0.5',
+            'kernel: [ 1054.444222] Out of memory: Killed process 808 (python).'
+        ];
+
+        function addLog() {
+            const container = document.getElementById('logs-container');
+            const logDiv = document.createElement('div');
+            
+            const now = new Date();
+            const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            const timeStr = `${months[now.getMonth()]} ${now.getDate().toString().padStart(2, '0')} ${now.toTimeString().split(' ')[0]}`;
+            
+            const randType = Math.random();
+            let levelClass = '';
+            if (randType > 0.8) levelClass = 'error';
+            else if (randType > 0.6) levelClass = 'warn';
+
+            const msg = logMessages[Math.floor(Math.random() * logMessages.length)];
+            
+            logDiv.className = `log-line ${levelClass}`;
+            logDiv.innerText = `${timeStr} srv1 ${msg}`;
+            
+            container.appendChild(logDiv);
+            window.scrollTo(0, document.body.scrollHeight);
+            setTimeout(addLog, Math.random() * 5000 + 1000);
+        }
+        setTimeout(addLog, 2000);
+    </script>
+</body>
+</html>

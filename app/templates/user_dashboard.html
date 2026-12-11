@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>State Bank - My Dashboard</title>
+    <style>
+        body { font-family: 'Open Sans', Arial, sans-serif; margin: 0; background-color: #f1f6f9; color: #333; }
+        .header { background-color: #124d9c; color: white; padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 20px; font-weight: bold; display: flex; align-items: center; }
+        .logo .circle { width: 25px; height: 25px; background-color: #00b0f0; border-radius: 50%; margin-right: 10px; border: 2px solid white; position: relative;}
+        .logo .circle::after { content: ''; position: absolute; top: 10px; left: 13px; width: 12px; height: 5px; background-color: #124d9c; }
+        .nav-bar { background-color: #0f3d7a; padding: 10px 40px; display: flex; gap: 20px; }
+        .nav-bar a { color: white; text-decoration: none; font-size: 14px; padding: 5px 10px; border-radius: 3px;}
+        .nav-bar a.active, .nav-bar a:hover { background-color: #00b0f0; }
+        .nav-bar a.logout { margin-left: auto; background-color: #d32f2f; }
+        
+        .dashboard-container { max-width: 1100px; margin: 30px auto; padding: 0 20px; display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+        
+        .card { background: white; padding: 20px; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border-top: 3px solid #124d9c; margin-bottom: 20px; }
+        .card h3 { margin-top: 0; font-size: 16px; color: #124d9c; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        
+        .balance-amount { font-size: 32px; font-weight: bold; color: #2e7d32; margin: 15px 0;}
+        .acc-info { font-size: 13px; color: #666; display: flex; justify-content: space-between;}
+        
+        .quick-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 15px;}
+        .action-btn { background: #f5f5f5; border: 1px solid #ddd; padding: 10px; text-align: center; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: bold; color: #124d9c; transition: all 0.2s;}
+        .action-btn:hover { background: #00b0f0; color: white; border-color: #00b0f0;}
+        
+        .detail-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px dashed #eee; font-size: 14px;}
+        .detail-row:last-child { border-bottom: none; }
+        .detail-label { color: #666; }
+        .detail-value { font-weight: bold; }
+        
+        .footer { text-align: center; color: #888; font-size: 12px; margin-top: 40px; padding: 20px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <div class="circle"></div> STATE BANK
+        </div>
+        <div style="font-size: 14px;">Welcome, <strong>{{ username }}</strong></div>
+    </div>
+    <div class="nav-bar">
+        <a href="#" class="active">Accounts</a>
+        <a href="#">Fund Transfer</a>
+        <a href="#">e-Deposits</a>
+        <a href="#">Cards</a>
+        <a href="#" class="logout">Logout</a>
+    </div>
+
+    <div class="dashboard-container">
+        <div class="main-column">
+            <div class="card">
+                <h3>Savings Bank Account</h3>
+                <div class="acc-info">
+                    <span>A/c No: XXXXXX4321</span>
+                    <span>Branch: MUMBAI MAIN</span>
+                </div>
+                <div class="balance-amount">₹ {{ "{:,.2f}".format(balance) }}</div>
+                <div class="acc-info">
+                    <span>Available Balance</span>
+                    <a href="#" style="color: #00b0f0; text-decoration: none;">View Statement</a>
+                </div>
+                
+                <div class="quick-actions">
+                    <div class="action-btn">Transfer Funds</div>
+                    <div class="action-btn">Recharge/Pay Bills</div>
+                    <div class="action-btn">Manage Nominee</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>Fixed & Recurring Deposits</h3>
+                <div class="detail-row">
+                    <span class="detail-label">FD A/c: XXXX9988</span>
+                    <span class="detail-value">₹ 2,50,000.00</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Maturity Date</span>
+                    <span class="detail-value">12-Aug-2028</span>
+                </div>
+                <div style="margin-top:15px; text-align: right;">
+                    <a href="#" style="color: #00b0f0; font-size: 13px;">Open New e-FD</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="side-column">
+            <div class="card">
+                <h3>Debit Cards</h3>
+                <div style="background: linear-gradient(135deg, #124d9c, #00b0f0); color: white; padding: 15px; border-radius: 8px; margin-bottom: 10px;">
+                    <div style="font-size: 16px; letter-spacing: 2px; margin-bottom: 15px;">{{ card_number }}</div>
+                    <div style="display: flex; justify-content: space-between; font-size: 11px;">
+                        <span>VALID THRU: 12/29</span>
+                        <span>VISA PLATINUM</span>
+                    </div>
+                </div>
+                <div class="acc-info" style="font-size: 12px;">
+                    <span>Status: <span style="color: green; font-weight: bold;">ACTIVE</span></span>
+                    <a href="#" style="color: #124d9c;">Manage Limits</a>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>Reward Points</h3>
+                <div style="text-align: center; margin: 20px 0;">
+                    <div style="font-size: 28px; color: #f57c00; font-weight: bold;">4,250</div>
+                    <div style="font-size: 12px; color: #666;">Total Points Available</div>
+                </div>
+                <button style="width: 100%; padding: 8px; background: #fff; border: 1px solid #f57c00; color: #f57c00; border-radius: 4px; cursor: pointer;">Redeem Now</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        © Copyright 2026 State Bank. All Rights Reserved.
+    </div>
+</body>
+</html>

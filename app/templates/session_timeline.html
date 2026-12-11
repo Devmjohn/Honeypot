@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attacker Timeline</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --accent-blue: #3b82f6;
+        }
+
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-color); color: var(--text-main); margin: 0; padding: 24px; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        .header { margin-bottom: 24px; border-bottom: 1px solid var(--border-color); padding-bottom: 16px; }
+        .header h1 { margin: 0 0 8px 0; color: #38bdf8; }
+        
+        .timeline {
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 2px;
+            background-color: var(--border-color);
+            top: 0;
+            bottom: 0;
+            left: 20px;
+            margin-left: -1px;
+        }
+
+        .timeline-item {
+            padding: 10px 40px;
+            position: relative;
+            background-color: inherit;
+            width: calc(100% - 80px);
+        }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            right: -6px;
+            background-color: var(--card-bg);
+            border: 4px solid var(--accent-blue);
+            top: 15px;
+            border-radius: 50%;
+            z-index: 1;
+            left: 14px;
+        }
+
+        .content {
+            padding: 16px 20px;
+            background-color: var(--card-bg);
+            position: relative;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+        
+        pre { background: rgba(0,0,0,0.3); padding: 10px; border-radius: 4px; overflow-x: auto; color: #10b981; }
+        .timestamp { color: var(--text-muted); font-size: 13px; margin-bottom: 8px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Session Timeline</h1>
+            <p style="color: var(--text-muted);">IP: {{ session.ip_address }} | Risk Score: {{ session.risk_score }} | Threat: {{ session.threat_level }}</p>
+            <a href="/babukuttan" style="color: var(--accent-blue);">← Back to Dashboard</a>
+        </div>
+
+        <div class="timeline">
+            {% for event in timeline %}
+            <div class="timeline-item">
+                <div class="content" style="border-left: 4px solid {% if event.type == 'attack' %}#ef4444{% else %}#3b82f6{% endif %};">
+                    <div class="timestamp">{{ event.timestamp }}</div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <strong style="color: #f8fafc; font-size: 16px;">
+                            {% if event.type == 'attack' %}🔥 {{ event.action }}{% else %}👁️ {{ event.action }}{% endif %}
+                        </strong>
+                        <span class="badge" style="font-size: 11px; padding: 2px 8px; border-radius: 4px; background: rgba(255,255,255,0.05); color: var(--text-muted);">
+                            {{ event.type|upper }}
+                        </span>
+                    </div>
+                    <div style="background: rgba(0,0,0,0.2); padding: 12px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.05);">
+                        <code style="color: {% if event.type == 'attack' %}#fca5a5{% else %}#6ee7b7{% endif %}; font-size: 13px; word-break: break-all;">
+                            {{ event.detail }}
+                        </code>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            {% if not timeline %}
+            <p style="text-align: center; color: var(--text-muted); padding: 40px;">No binary activity recorded for this session yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

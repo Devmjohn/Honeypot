@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>State Bank - Corporate Internet Banking</title>
+    <style>
+        body { font-family: Arial, Helvetica, sans-serif; margin: 0; background-color: #eceff1; color: #333; }
+        .header { background-color: #37474f; color: white; padding: 15px 40px; display: flex; align-items: center; border-bottom: 4px solid #1e88e5; }
+        .logo { font-size: 22px; font-weight: bold; display: flex; align-items: center; }
+        .logo .circle { width: 25px; height: 25px; background-color: #1e88e5; border-radius: 50%; margin-right: 12px; border: 2px solid white; position: relative;}
+        .logo .circle::after { content: ''; position: absolute; top: 10px; left: 13px; width: 12px; height: 5px; background-color: #37474f; }
+        .subtitle { font-size: 14px; margin-left: 20px; padding-left: 20px; border-left: 1px solid #78909c; color: #cfd8dc;}
+        
+        .login-wrapper { max-width: 450px; margin: 60px auto; background: white; border-radius: 4px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); overflow: hidden; }
+        .login-header { background: #1e88e5; color: white; padding: 20px; text-align: center; font-size: 18px; font-weight: bold; }
+        .login-body { padding: 30px; }
+        
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: bold; font-size: 13px; color: #546e7a; }
+        .form-group input { width: 100%; padding: 12px; border: 1px solid #cfd8dc; border-radius: 3px; box-sizing: border-box; font-size: 14px; background: #fafafa;}
+        .form-group input:focus { border-color: #1e88e5; outline: none; background: #fff;}
+        
+        .btn-login { width: 100%; padding: 14px; background-color: #37474f; color: white; border: none; font-weight: bold; font-size: 15px; border-radius: 3px; cursor: pointer; transition: background 0.3s; }
+        .btn-login:hover { background-color: #263238; }
+        
+        .error { color: #d32f2f; font-size: 13px; margin-bottom: 15px; text-align: center; font-weight: bold; background: #ffebee; padding: 10px; border-radius: 3px;}
+        
+        .corp-notice { font-size: 12px; color: #78909c; text-align: center; margin-top: 20px; line-height: 1.5; }
+        .footer { background: #263238; color: #78909c; text-align: center; padding: 15px; font-size: 11px; margin-top: 40px; position: fixed; bottom: 0; width: 100%;}
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <div class="circle"></div> 
+            STATE BANK
+        </div>
+        <div class="subtitle">Corporate Internet Banking (CINB)</div>
+    </div>
+    
+    <div class="login-wrapper">
+        <div class="login-header">
+            Administrator / Maker Login
+        </div>
+        <div class="login-body">
+            {% if error %}
+            <div class="error">{{ error }}</div>
+            {% endif %}
+            <form method="POST">
+                <div class="form-group">
+                    <label for="username">Corporate ID / Username</label>
+                    <input type="text" id="username" name="username" required autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="password">Login Password</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="btn-login">SIGN IN</button>
+            </form>
+            <div class="corp-notice">
+                Unauthorized access to Corporate Banking systems is strictly prohibited and subject to prosecution.
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        © Copyright 2026 State Bank Corporate. All Rights Reserved.
+    </div>
+</body>
+</html>

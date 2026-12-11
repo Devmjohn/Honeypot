@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Internal Dashboard</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; color: #1f2937; margin: 0; padding: 0; }
+        .nav { background: #111827; color: #fff; padding: 15px 30px; display: flex; align-items: center; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); margin-bottom: 30px; }
+        .nav strong { font-size: 18px; margin-right: auto; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+        .nav a { color: #d1d5db; text-decoration: none; margin-left: 20px; font-weight: 500; font-size: 14px; transition: color 0.2s; }
+        .nav a:hover { color: #fff; }
+        .nav a.logout { color: #ef4444; }
+        .nav .user-badge { color: #10b981; font-weight: 600; font-size: 14px; margin-left: 20px; background: rgba(16, 185, 129, 0.1); padding: 4px 12px; border-radius: 999px; }
+        
+        .container { padding: 0 30px; max-width: 1200px; margin: auto; }
+        .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .dashboard-full { grid-column: 1 / -1; }
+        
+        .card { background: #fff; border-radius: 8px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid #e5e7eb; }
+        .card h3 { margin-top: 0; color: #111827; font-size: 16px; font-weight: 600; border-bottom: 1px solid #e5e7eb; padding-bottom: 12px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th { text-align: left; padding: 10px 8px; color: #6b7280; font-weight: 500; border-bottom: 1px solid #e5e7eb; }
+        td { padding: 12px 8px; border-bottom: 1px solid #e5e7eb; color: #374151; }
+        tr:hover td { background-color: #f9fafb; }
+        button, .btn { background-color: #3b82f6; color: #fff; border: none; border-radius: 4px; padding: 8px 12px; cursor: pointer; font-size: 13px; font-weight: 500; transition: background 0.2s; }
+        button:hover, .btn:hover { background-color: #2563eb; }
+        .danger { background-color: #ef4444; }
+        .danger:hover { background-color: #dc2626; }
+        input[type="text"], input[type="number"] { width: 100%; background: #fff; color: #1f2937; border: 1px solid #d1d5db; padding: 8px; border-radius: 4px; margin-top: 5px; box-sizing: border-box; }
+        input:focus { outline: none; border-color: #3b82f6; }
+        
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(17, 24, 39, 0.7); backdrop-filter: blur(4px); z-index: 100; }
+        .modal-content { background: #fff; margin: 10% auto; padding: 25px; border-radius: 8px; width: 400px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); position: relative; }
+        .close-btn { color: #9ca3af; float: right; cursor: pointer; font-size: 18px; line-height: 20px; font-weight: bold; }
+        .close-btn:hover { color: #1f2937; }
+        
+        #terminal { background: #111827 !important; border-radius: 6px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.5); border: 1px solid #374151 !important; color: #10b981 !important; font-family: monospace; }
+        #terminal-input { color: #10b981 !important; background: transparent !important; border: none !important; margin-top: 0 !important; font-family: monospace; }
+        #prompt { color: #10b981 !important; font-family: monospace; }
+    </style>
+</head>
+<body>
+    <div class="nav">
+        <strong>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-top:-3px;"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            State Bank Admin Portal
+        </strong>
+        <a href="#" onclick="loadUsers()">Manage Users</a>
+        <a href="#transfer" onclick="document.getElementById('transfer-modal').style.display='block'">Transfer Funds</a>
+        <a href="/internal/logs">System Logs</a>
+        {% if username %}
+        <span class="user-badge">Session: {{ username }}</span>
+        {% endif %}
+        <a href="/login" class="logout">Logout</a>
+    </div>
+
+    <div class="container">
+        <h1 style="font-size: 32px; font-weight: 700; margin-bottom: 25px; background: linear-gradient(135deg, #1e293b 0%, #334155 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: -0.5px;">Dashboard Overview <span style="font-size: 14px; font-weight: normal; color: #10b981; margin-left:10px; border: 1px solid #10b981; padding: 2px 8px; border-radius: 4px; text-fill-color: initial; -webkit-text-fill-color: #10b981;">LIVE</span></h1>
+        
+        <div class="dashboard-grid">
+    
+    <div class="card dashboard-full" id="users-panel" style="display: none;">
+        <h3>User Management (CRUD) <button class="btn" style="float:right;" onclick="alert('Insufficient permissions to create user.')">Create User</button></h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th><th>Username</th><th>Role</th><th>Balance ($)</th><th>Last Login</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="users-tbody">
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h3>System Status</h3>
+        <p>CPU Load: 12%</p>
+        <p>Memory: 1.2GB / 4.0GB</p>
+        <p>Active Connections: 3</p>
+    </div>
+
+    <div class="card">
+        <h3>Recent Alerts</h3>
+        <table id="logs-table">
+            <thead>
+                <tr><th>Time</th><th>Level</th><th>Message</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>2023-11-20 14:02:11</td><td>WARN</td><td>Failed ssh login from 192.168.1.45</td></tr>
+                <tr><td>2023-11-20 10:15:00</td><td>INFO</td><td>Backup completed successfully</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card dashboard-full">
+        <h3>System Terminal</h3>
+        <div id="terminal" style="background: #000; padding: 10px; height: 250px; overflow-y: auto; font-family: monospace; border: 1px solid #333;" onclick="document.getElementById('terminal-input').focus()">
+            <div id="terminal-output" style="margin-bottom: 5px;"></div>
+            <div style="display: flex; align-items: center;">
+                <span id="prompt" style="color: #00ff00;">admin@server:~$</span>
+                <input type="text" id="terminal-input" style="flex: 1; background: transparent; border: none; color: #00ff00; font-family: monospace; outline: none; margin-left: 8px;" autocomplete="off">
+            </div>
+        </div>
+    </div>
+        </div> <!-- end dashboard-grid -->
+    </div> <!-- end container -->
+
+    <!-- Transfer Modal -->
+    <div id="transfer-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="document.getElementById('transfer-modal').style.display='none'">[X]</span>
+            <h3>Execute Wire Transfer (Admin Override)</h3>
+            <p>Direct ledger update tool. Bypasses 2FA.</p>
+            <div style="margin-bottom: 10px;">
+                <label>Target Account #:</label><br>
+                <input type="text" id="target-account" style="width: 100%" placeholder="e.g. 5531-1029...">
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label>Amount ($):</label><br>
+                <input type="number" id="transfer-amount" style="width: 100%" placeholder="0.00">
+            </div>
+            <button onclick="executeTransfer()" class="btn">Execute Transfer</button>
+            <p id="transfer-status" style="color: yellow;"></p>
+        </div>
+    </div>
+
+    <script>
+        function loadUsers() {
+            document.getElementById('users-panel').style.display = 'block';
+            fetch('/internal/api/users')
+                .then(r => r.json())
+                .then(data => {
+                    const tbody = document.getElementById('users-tbody');
+                    tbody.innerHTML = '';
+                    data.data.forEach(user => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${user.id}</td>
+                            <td>${user.username}</td>
+                            <td>${user.role}</td>
+                            <td>${user.balance !== undefined ? user.balance.toFixed(2) : 'N/A'}</td>
+                            <td>${user.last_login || 'Never'}</td>
+                            <td>
+                                <button class="btn" onclick="updateUser(${user.id})">Edit</button>
+                                <button class="btn danger" onclick="deleteUser(${user.id})">Delete</button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                });
+        }
+
+        function updateUser(id) {
+            fetch(`/internal/api/user/${id}`, { method: 'PUT' })
+                .then(r => r.json())
+                .then(d => alert("Update locked by active Session 0. Attempt logged."));
+        }
+
+        function deleteUser(id) {
+            if(confirm('Are you sure you want to delete user ' + id + '?')) {
+                fetch(`/internal/api/user/${id}`, { method: 'DELETE' })
+                    .then(r => r.json())
+                    .then(d => {
+                        alert(d.message);
+                        loadUsers();
+                    });
+            }
+        }
+
+        function executeTransfer() {
+            const acc = document.getElementById('target-account').value;
+            const amt = document.getElementById('transfer-amount').value;
+            if(!acc || !amt) return alert('Fill all fields');
+            
+            document.getElementById('transfer-status').innerText = 'Processing via SWIFT gateway...';
+            
+            fetch('/internal/api/transfer', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ amount: amt, to_account: acc })
+            })
+            .then(r => r.json())
+            .then(data => {
+                setTimeout(() => {
+                    document.getElementById('transfer-status').innerText = `Success! TXN REF: ${data.transaction_id}`;
+                }, 1500);
+            });
+        }
+
+        // Track clicks outside of defined interactive elements
+        document.body.addEventListener('click', function(e) {
+            if(e.target.tagName === 'A' && e.target.href.startsWith('http')) {
+                fetch('/internal/api/users', { 
+                    method: 'POST', // mock endpoint hit just to trigger logs if it was an a tag
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({action: 'click', target: e.target.href})
+                }).catch(e => {});
+            }
+        });
+
+        // Dynamic Logs
+        const logLevels = ['INFO', 'WARN', 'ERROR', 'DEBUG'];
+        const logMessages = [
+            'Connection reset by peer',
+            'Database sync completed',
+            'Unexpected payload received on port 8080',
+            'User admin logged in',
+            'Disk space running low on /dev/sda1',
+            'Timeout waiting for gateway',
+            'Blocked brute force attack from 10.0.0.99',
+            'SSL handshake failed',
+            'Daemon initialized successfully',
+            'Failed to read configuration file',
+            'Network interface eth0 goes down'
+        ];
+
+        function addDynamicLog() {
+            const tbody = document.querySelector('#logs-table tbody');
+            const tr = document.createElement('tr');
+            
+            const now = new Date();
+            const timeStr = now.toISOString().replace('T', ' ').substring(0, 19);
+            const level = logLevels[Math.floor(Math.random() * logLevels.length)];
+            const msg = logMessages[Math.floor(Math.random() * logMessages.length)];
+            
+            tr.innerHTML = `<td>${timeStr}</td><td>${level}</td><td>${msg}</td>`;
+            if (level === 'ERROR') tr.style.color = '#ff5555';
+            else if (level === 'WARN') tr.style.color = '#f1fa8c';
+            
+            tbody.insertBefore(tr, tbody.firstChild);
+            
+            if (tbody.children.length > 5) {
+                tbody.removeChild(tbody.lastChild);
+            }
+            
+            setTimeout(addDynamicLog, Math.random() * 4000 + 1000);
+        }
+        setTimeout(addDynamicLog, 2000);
+
+        // Terminal logic
+        const termOutput = document.getElementById('terminal-output');
+        const termInput = document.getElementById('terminal-input');
+        const promptEl = document.getElementById('prompt');
+
+        let termPath = ["home", "admin"];
+        let vfs = {
+            "": {
+                "home": {
+                    "admin": {
+                        "secret.txt": "file",
+                        "passwords.db": "file",
+                        "logs": {}
+                    }
+                },
+                "var": {
+                    "log": {
+                        "syslog": "file",
+                        "auth.log": "file"
+                    },
+                    "www": {
+                        "html": {
+                            "index.html": "file"
+                        }
+                    }
+                },
+                "etc": {
+                    "passwd": "file",
+                    "shadow": "file"
+                },
+                "bin": {
+                    "bash": "file"
+                }
+            }
+        };
+
+        function getDirRef(pathArr) {
+            let curr = vfs[""];
+            for (let p of pathArr) {
+                if (curr[p] === undefined || curr[p] === "file") return null;
+                curr = curr[p];
+            }
+            return curr;
+        }
+
+        function normalizePath(p) {
+            let isAbs = p.startsWith("/");
+            let parts = p.split("/").filter(x => x);
+            let base = isAbs ? [] : [...termPath];
+            for (let part of parts) {
+                if (part === ".") continue;
+                if (part === "..") base.pop();
+                else base.push(part);
+            }
+            return base;
+        }
+
+        function printLine(text) {
+            const d = document.createElement('div');
+            d.innerHTML = text.replace(/ /g, "&nbsp;");
+            termOutput.appendChild(d);
+            document.getElementById('terminal').scrollTop = document.getElementById('terminal').scrollHeight;
+        }
+
+        function updatePrompt() {
+            let pathStr = "/" + termPath.join("/");
+            if (pathStr === "/home/admin") pathStr = "~";
+            promptEl.innerText = `admin@server:${pathStr}$`;
+        }
+
+        termInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                const cmd = this.value.trim();
+                this.value = '';
+                printLine(promptEl.innerText + " " + cmd);
+                
+                if (!cmd) return;
+                
+                const args = cmd.split(" ").filter(x => x);
+                const command = args[0];
+                
+                switch(command) {
+                    case 'help':
+                        printLine("Commands: cd, pwd, ls, mkdir, rmdir, whoami, clear, help, cat, touch, rm, echo, date");
+                        break;
+                    case 'date':
+                        printLine(new Date().toString());
+                        break;
+                    case 'cat':
+                        if (args.length < 2) printLine("cat: missing operand");
+                        else {
+                            let fileName = args[1];
+                            let curRef = getDirRef(termPath);
+                            if (curRef[fileName] === undefined) {
+                                printLine(`cat: ${fileName}: No such file or directory`);
+                            } else if (curRef[fileName] !== "file" && typeof curRef[fileName] !== "string") {
+                                printLine(`cat: ${fileName}: Is a directory`);
+                            } else {
+                                if (fileName === 'passwd') printLine("root:x:0:0:root:/root:/bin/bash<br>admin:x:1000:1000:admin:/home/admin:/bin/bash");
+                                else if (fileName === 'shadow') printLine("root:$6$xyz...:18000:0:99999:7:::");
+                                else if (fileName === 'secret.txt') printLine("The reactor code is 738291");
+                                else if (fileName === 'auth.log') printLine("Failed password for root from 192.168.1.100");
+                                else if (fileName === 'syslog') printLine("systemd: Started System Logging Service.");
+                                else if (typeof curRef[fileName] === "string" && curRef[fileName] !== "file") printLine(curRef[fileName]);
+                                else printLine("");
+                            }
+                        }
+                        break;
+                    case 'touch':
+                        if (args.length < 2) printLine("touch: missing file operand");
+                        else {
+                            let fileName = args[1];
+                            let curRef = getDirRef(termPath);
+                            if (curRef[fileName] === undefined) {
+                                curRef[fileName] = "file";
+                            }
+                        }
+                        break;
+                    case 'rm':
+                        if (args.length < 2) printLine("rm: missing operand");
+                        else {
+                            let fileName = args[1];
+                            let curRef = getDirRef(termPath);
+                            if (curRef[fileName] === undefined) {
+                                printLine(`rm: cannot remove '${fileName}': No such file or directory`);
+                            } else if (curRef[fileName] !== "file" && typeof curRef[fileName] !== "string") {
+                                printLine(`rm: cannot remove '${fileName}': Is a directory`);
+                            } else {
+                                delete curRef[fileName];
+                            }
+                        }
+                        break;
+                    case 'echo':
+                        let fullCmd = cmd.substring(4).trim();
+                        let parts = fullCmd.split(">");
+                        if (parts.length > 1) {
+                            let text = parts[0].trim().replace(/^["'](.*)["']$/, '$1');
+                            let target = parts[parts.length - 1].replace(">", "").trim();
+                            let append = fullCmd.includes(">>");
+                            if (target) {
+                                let curRef = getDirRef(termPath);
+                                if (curRef[target] !== undefined && typeof curRef[target] !== "string" && curRef[target] !== "file") {
+                                    printLine(`bash: ${target}: Is a directory`);
+                                } else {
+                                    if (append && typeof curRef[target] === "string" && curRef[target] !== "file") {
+                                        curRef[target] += "<br>" + text;
+                                    } else {
+                                        curRef[target] = text;
+                                    }
+                                }
+                            }
+                        } else {
+                            printLine(fullCmd.replace(/^["'](.*)["']$/, '$1'));
+                        }
+                        break;
+                    case 'whoami':
+                        printLine("admin");
+                        break;
+                    case 'pwd':
+                        printLine("/" + termPath.join("/"));
+                        break;
+                    case 'clear':
+                        termOutput.innerHTML = '';
+                        break;
+                    case 'ls':
+                        let ref = getDirRef(termPath);
+                        if (ref) {
+                            let items = Object.keys(ref);
+                            if (items.length === 0) break;
+                            let out = items.map(i => ref[i] === "file" ? i : `<span style="color:#5555ff">${i}</span>`).join("  ");
+                            printLine(out);
+                        }
+                        break;
+                    case 'cd':
+                        if (args.length < 2) {
+                            termPath = ["home", "admin"];
+                        } else {
+                            let cdPath = normalizePath(args[1]);
+                            if (getDirRef(cdPath) !== null) {
+                                termPath = cdPath;
+                            } else {
+                                printLine(`bash: cd: ${args[1]}: No such file or directory`);
+                            }
+                        }
+                        break;
+                    case 'mkdir':
+                        if (args.length < 2) printLine("mkdir: missing operand");
+                        else {
+                            let dirName = args[1];
+                            let curRef = getDirRef(termPath);
+                            if (curRef[dirName]) printLine(`mkdir: cannot create directory '${dirName}': File exists`);
+                            else curRef[dirName] = {};
+                        }
+                        break;
+                    case 'rmdir':
+                        if (args.length < 2) printLine("rmdir: missing operand");
+                        else {
+                            let dirName = args[1];
+                            let curRef = getDirRef(termPath);
+                            if (curRef[dirName] === undefined) {
+                                printLine(`rmdir: failed to remove '${dirName}': No such file or directory`);
+                            } else if (curRef[dirName] === "file") {
+                                printLine(`rmdir: failed to remove '${dirName}': Not a directory`);
+                            } else {
+                                delete curRef[dirName];
+                            }
+                        }
+                        break;
+                    default:
+                        printLine(`bash: ${command}: command not found`);
+                }
+                updatePrompt();
+            }
+        });
+        updatePrompt();
+    </script>
+</body>
+</html>
+

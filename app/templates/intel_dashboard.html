@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Threat Intel Dashboard</title>
+    <!-- Modern Web Design Requirements: Inter font, dark mode, rich aesthetics -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-red: #ef4444;
+            --accent-orange: #f59e0b;
+            --accent-green: #10b981;
+            --accent-blue: #3b82f6;
+            --border-color: #334155;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 16px;
+        }
+
+        h1 {
+            font-weight: 700;
+            margin: 0;
+            font-size: 28px;
+            background: linear-gradient(to right, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .grid-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .stat-title {
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+        }
+
+        .grid-2col {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        
+        @media (max-width: 1024px) {
+            .grid-2col {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .panel-heading {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        tr:hover td {
+            background-color: rgba(255,255,255,0.02);
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-high { background-color: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+        .badge-medium { background-color: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+        .badge-low { background-color: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+        
+        a {
+            color: var(--accent-blue);
+            text-decoration: none;
+        }
+        
+        a:hover {
+            text-decoration: underline;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 20px; margin-bottom: 30px;">
+            <h1 style="margin: 0; padding-bottom: 0;">Deception Threat Intelligence</h1>
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <div style="color: var(--text-muted); font-size: 14px;">Live Updates Active</div>
+                <a href="{{ url_for('dashboard.logout') }}" style="color: var(--text-muted); text-decoration: none; font-size: 14px; padding: 6px 12px; border: 1px solid var(--border-color); border-radius: 4px; transition: all 0.3s; background: var(--card-bg);">Logout</a>
+            </div>
+        </header>
+
+        <div class="grid-overview">
+            <div class="stat-card">
+                <div class="stat-title">Total Events Captured</div>
+                <div class="stat-value" style="color: var(--accent-blue)">{{ total_attacks }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">Active Attackers (1h)</div>
+                <div class="stat-value" style="color: var(--accent-orange)">{{ active_attackers }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">High Risk Entities</div>
+                <div class="stat-value" style="color: var(--accent-red)">{{ risk_distribution.get('High', 0) }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">Low/Med Risk Entities</div>
+                <div class="stat-value" style="color: var(--accent-green)">{{ risk_distribution.get('Low', 0) + risk_distribution.get('Medium', 0) }}</div>
+            </div>
+        </div>
+
+        <div class="grid-2col">
+            <div class="panel">
+                <div class="panel-heading">Top Attackers (by Risk Score)</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>IP Address</th>
+                            <th>Risk Score</th>
+                            <th>Threat Level</th>
+                            <th>Total Requests</th>
+                            <th>Last Activity</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for attacker in top_attackers %}
+                        <tr>
+                            <td style="font-family: monospace;">{{ attacker.ip_address }}</td>
+                            <td>{{ attacker.risk_score }}</td>
+                            <td>
+                                <span class="badge badge-{{ attacker.threat_level|lower }}">{{ attacker.threat_level }}</span>
+                            </td>
+                            <td>{{ attacker.total_requests }}</td>
+                            <td style="font-size: 13px; color: var(--text-muted);">{{ attacker.last_activity }}</td>
+                            <td><a href="/babukuttan/session/{{ attacker.session_id }}">View Timeline</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="panel" style="margin-top: 24px;">
+                <div class="panel-heading">Recent Captured Events (Last 20)</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Timestamp (UTC)</th>
+                            <th>IP Address</th>
+                            <th>Target Endpoint</th>
+                            <th>Payload (User:Pass)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in recent_logs %}
+                        <tr>
+                            <td style="font-size: 13px; color: var(--text-muted);">{{ log.timestamp }}</td>
+                            <td style="font-family: monospace;">{{ log.ip_address }}</td>
+                            <td><span class="badge" style="background: rgba(59, 130, 246, 0.1); color: #60a5fa;">{{ log.endpoint }}</span></td>
+                            <td style="font-family: monospace;">
+                                <span style="color: var(--accent-orange)">{{ log.username }}</span>:<span style="color: var(--accent-red)">{{ log.password }}</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% if not recent_logs %}
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: var(--text-muted);">No recent logs found.</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div>
+                <div class="panel" style="margin-bottom: 24px;">
+                    <div class="panel-heading">Endpoint Targeting</div>
+                    <canvas id="endpointChart"></canvas>
+                </div>
+                
+                <div class="panel">
+                    <div class="panel-heading">Top Passwords Used</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Password payload</th>
+                                <th>Count</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pwd in top_passwords %}
+                            <tr>
+                                <td style="font-family: monospace;">{{ pwd.password }}</td>
+                                <td>{{ pwd.freq }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Prepare data for Chart.js
+        const endpointData = {{ endpoint_targeting | tojson | safe if endpoint_targeting else '[]' }};
+        const labels = endpointData.map(d => d.endpoint);
+        const data = endpointData.map(d => d.hit_count);
+
+        const ctx = document.getElementById('endpointChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: data,
+                    backgroundColor: [
+                        '#ef4444',
+                        '#f59e0b',
+                        '#10b981',
+                        '#3b82f6',
+                        '#8b5cf6'
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: '#f8fafc' }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
